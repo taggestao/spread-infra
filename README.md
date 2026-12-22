@@ -68,7 +68,7 @@ python pipeline.py export          # gera o spread_infra.csv (SÓ sob demanda �
 - Tempo escala com nº de períodos → **150 du por chamada** é o teto seguro (250 = timeout).
 - **Teto mensal de ~8.000 pageviews** na conta. Backfill histórico consome muito; o `atualizar` diário é leve (~60/dia). Se bloquear, o pipeline degrada sem crashar (espera reset ou aumento via comercial).
 - ANBIMA divulga a marcação **após o fechamento** → a base fica em D-1 durante o dia e completa D quando publica.
-- Senha via variável de ambiente `COMDINHEIRO_PASS` (nunca no código).
+- Usuário e senha via variáveis de ambiente `COMDINHEIRO_USER` e `COMDINHEIRO_PASS` (nunca no código: o repositório é público).
 
 ## Repositório (GitHub) e dados
 
@@ -80,6 +80,7 @@ Quem clonar o repositório em outra pasta aponta para a base do Drive com a vari
 
 ```powershell
 [Environment]::SetEnvironmentVariable('SPREAD_INFRA_DADOS', 'G:\Drives compartilhados\Gestao\Projetos Abdalla\SPREAD INFRA\dados', 'User')
+[Environment]::SetEnvironmentVariable('COMDINHEIRO_USER', '<usuario>', 'User')
 [Environment]::SetEnvironmentVariable('COMDINHEIRO_PASS', '<senha>', 'User')
 ```
 
@@ -89,7 +90,7 @@ Sem `SPREAD_INFRA_DADOS`, o código usa a pasta `dados/` ao lado do projeto.
 
 O app na nuvem não enxerga o Drive. Ele usa uma **foto da base** (`nuvem/base.zip`, ~17 MB):
 ao iniciar, descompacta a foto e completa sozinho os pregões que faltam (senha do Comdinheiro
-nos *Secrets* do app: `COMDINHEIRO_PASS = "..."`). A base do Drive nunca é tocada por isso.
+nos *Secrets* do app: `COMDINHEIRO_USER = "..."` e `COMDINHEIRO_PASS = "..."`). A base do Drive nunca é tocada por isso.
 
 Para a foto não ficar muito para trás (cada reinício da nuvem volta a ela), rodar de vez em quando:
 

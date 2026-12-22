@@ -23,13 +23,14 @@ python app/pipeline.py corrige            # ~52 chamadas de API — NUNCA coloca
 Não há testes automatizados. Validação = `py_compile` + abrir o preview (`.claude/launch.json`,
 porta 8510) e conferir exceções/render no browser.
 
-**Git**: repositório privado `taggestao/spread-infra` (GitHub). A pasta `.git` NÃO fica no Drive: é um
+**Git**: repositório PÚBLICO `taggestao/spread-infra` (GitHub). A pasta `.git` NÃO fica no Drive: é um
 arquivo apontando para `C:\Users\gustavo.barboza\git\spread-infra.git` (`--separate-git-dir`).
 `dados/` fica fora do git (dados licenciados do Comdinheiro/ANBIMA + base > 100 MB); outro clone
-aponta para a base do Drive via `SPREAD_INFRA_DADOS`. Senha só em `COMDINHEIRO_PASS`, nunca no código.
+aponta para a base do Drive via `SPREAD_INFRA_DADOS`. Usuário e senha só em `COMDINHEIRO_USER`/`COMDINHEIRO_PASS`, nunca no código (repo PÚBLICO;
+o usuário foi apagado também do histórico em 22/12/2026 — não reintroduzir).
 **Streamlit Cloud**: usa `nuvem/base.zip` (foto da base, gerada por `app/publicar_base.py`);
 `_restaura_foto()` no topo do dashboard descompacta SÓ se a base não existe ou se ela veio de
-foto (marcador `.foto_base`) — nunca toca a base real do Drive. Senha via Secrets (viram env var).
+foto (marcador `.foto_base`) — nunca toca a base real do Drive. Usuário e senha via Secrets (viram env var).
 O app na nuvem é PÚBLICO (Community Cloud: só 1 app privado por conta, já usado pelo
 monitor-tarefas-gestao) → `_portao()` exige login Google (`st.login`, Secrets `[auth]`) e e-mail
 liberado (`[acesso]` dominios/emails; padrão taginvest.com.br). Na nuvem sem `[auth]` o app TRAVA,
@@ -92,7 +93,7 @@ Login do GitHub salvo no Git Credential Manager (se expirar, o push precisa do t
   da própria função cacheada muda. Após mexer em lógica compartilhada: reiniciar o processo do
   Streamlit ou esperar o TTL (30 min).
 - Comdinheiro: URL interna começa com `/`; máx. ~150 dias úteis por chamada; teto mensal ~8.000
-  pageviews; senha em `COMDINHEIRO_PASS`. `EXPLODE` só traz colunas salvas no template.
+  pageviews; usuário/senha em `COMDINHEIRO_USER`/`COMDINHEIRO_PASS`. `EXPLODE` só traz colunas salvas no template.
 - ANBIMA publica após o fechamento → base em D-1 durante o dia (não é bug).
 - Papéis que saem da amostra de marcação (default/RJ) congelam na última data (ex.: Light
   14/04/2023, Raízen 09/02/2026) — a série "morre", e é assim mesmo.

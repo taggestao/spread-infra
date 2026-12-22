@@ -16,7 +16,8 @@ Tabelas da base:
              ntnb_ticker, taxa_ntnb, spread_b(vs NTN-B)   [PK: data+identificador]
     setor  : identificador(PK), emissor, cnae, setor_grupo
 
-Seguranca: senha SO na variavel de ambiente COMDINHEIRO_PASS (nunca no codigo).
+Seguranca: usuario e senha SO nas variaveis de ambiente COMDINHEIRO_USER e COMDINHEIRO_PASS
+(nunca no codigo; o repositorio e publico).
 Pasta de dados: SPREAD_INFRA_DADOS (opcional; padrao = <raiz do projeto>/dados).
 """
 import os, sys, csv, json, sqlite3, unicodedata, bisect, time
@@ -44,8 +45,9 @@ PASSWORD = os.environ.get("COMDINHEIRO_PASS", "")
 
 
 def _senha():
-    if not PASSWORD:
-        raise RuntimeError("Configure a variavel de ambiente COMDINHEIRO_PASS com a senha do Comdinheiro.")
+    if not USERNAME or not PASSWORD:
+        raise RuntimeError("Configure as variaveis de ambiente COMDINHEIRO_USER e COMDINHEIRO_PASS "
+                           "com o usuario e a senha do Comdinheiro.")
     return quote(PASSWORD, safe='')
 
 CHUNK_DU = 150          # du por chamada (250=timeout; 150~=230s)
