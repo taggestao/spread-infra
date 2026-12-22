@@ -21,7 +21,13 @@ python app/pipeline.py corrige            # ~52 chamadas de API — NUNCA coloca
 ```
 
 Não há testes automatizados. Validação = `py_compile` + abrir o preview (`.claude/launch.json`,
-porta 8510) e conferir exceções/render no browser. Não há git.
+porta 8510) e conferir exceções/render no browser.
+
+**Git**: repositório privado `taggestao/spread-infra` (GitHub). A pasta `.git` NÃO fica no Drive: é um
+arquivo apontando para `C:\Users\gustavo.barboza\git\spread-infra.git` (`--separate-git-dir`).
+`dados/` fica fora do git (dados licenciados do Comdinheiro/ANBIMA + base > 100 MB); outro clone
+aponta para a base do Drive via `SPREAD_INFRA_DADOS`. Senha só em `COMDINHEIRO_PASS`, nunca no código.
+Push precisa do terminal interativo (login do Git Credential Manager).
 
 ## Arquitetura (o que não se vê num arquivo só)
 
