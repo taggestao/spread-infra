@@ -38,9 +38,11 @@ def _restaura_foto():
                 if f.read().strip() == ident:
                     return  # já é esta foto
         os.makedirs(DADOS, exist_ok=True)
+        import tempfile
         for nome in z.namelist():
-            tmp = os.path.join(DADOS, nome + ".tmp")
-            with z.open(nome) as src, open(tmp, "wb") as dst:
+            # temporário com nome único: na nuvem duas sessões podem iniciar juntas
+            fd, tmp = tempfile.mkstemp(dir=DADOS, prefix=nome + ".", suffix=".tmp")
+            with z.open(nome) as src, os.fdopen(fd, "wb") as dst:
                 while True:
                     b = src.read(1 << 20)
                     if not b:
