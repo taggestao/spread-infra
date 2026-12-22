@@ -30,6 +30,9 @@ aponta para a base do Drive via `SPREAD_INFRA_DADOS`. Senha só em `COMDINHEIRO_
 **Streamlit Cloud**: usa `nuvem/base.zip` (foto da base, gerada por `app/publicar_base.py`);
 `_restaura_foto()` no topo do dashboard descompacta SÓ se a base não existe ou se ela veio de
 foto (marcador `.foto_base`) — nunca toca a base real do Drive. Senha via Secrets (viram env var).
+O app na nuvem é PÚBLICO (Community Cloud: só 1 app privado por conta, já usado pelo
+monitor-tarefas-gestao) → `_portao()` exige login Google (`st.login`, Secrets `[auth]`) e e-mail
+liberado (`[acesso]` dominios/emails; padrão taginvest.com.br). Na nuvem sem `[auth]` o app TRAVA.
 Login do GitHub salvo no Git Credential Manager (se expirar, o push precisa do terminal interativo).
 
 ## Arquitetura (o que não se vê num arquivo só)

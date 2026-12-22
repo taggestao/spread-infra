@@ -243,6 +243,49 @@ div[data-testid="stPlotlyChart"] {{ background:#fff; border-radius:6px; box-shad
 div[data-testid="stElementContainer"] {{ overflow:visible !important; }}
 </style>""", unsafe_allow_html=True)
 
+
+# ── Portão de acesso (Streamlit Cloud) ────────────────────────────────────────
+# O app na nuvem é público (o Community Cloud só dá 1 app privado por conta), então os
+# dados do Comdinheiro ficam atrás de login Google + lista de e-mails/domínios liberados
+# (Secrets: [auth] + [acesso]). No PC, sem [auth] configurado, abre direto. Na nuvem
+# (base veio da foto) sem [auth] configurado, TRAVA — nunca abre os dados por engano.
+def _secrets_get(chave, padrao=None):
+    try:
+        return st.secrets[chave] if chave in st.secrets else padrao
+    except Exception:  # sem secrets.toml
+        return padrao
+
+
+def _portao():
+    na_nuvem = os.path.exists(os.path.join(DADOS, ".foto_base"))
+    if _secrets_get("auth") is None:
+        if na_nuvem:
+            st.error("Acesso não configurado. Configure o login ([auth]) nos Secrets do app.")
+            st.stop()
+        return  # PC local: sem login
+    if not st.user.is_logged_in:
+        _logo = os.path.join(IMG, "logo.png")
+        _, mid, _ = st.columns([1, 1.2, 1])
+        with mid:
+            st.markdown("<div style='height:12vh'></div>", unsafe_allow_html=True)
+            if os.path.exists(_logo):
+                st.image(_logo, width=160)
+            st.markdown("### Spread de debêntures de infraestrutura")
+            st.caption("Acesso restrito à equipe TAG.")
+            st.button("Entrar com Google", on_click=st.login, type="primary", use_container_width=True)
+        st.stop()
+    acesso = _secrets_get("acesso", {}) or {}
+    email = (st.user.get("email") or "").lower()
+    dominios = [d.lower().lstrip("@") for d in acesso.get("dominios", ["taginvest.com.br"])]
+    emails = [e.lower() for e in acesso.get("emails", [])]
+    if not email or not (email in emails or email.split("@")[-1] in dominios):
+        st.error(f"O e-mail {email or '(sem e-mail)'} não tem acesso a este painel.")
+        st.button("Sair", on_click=st.logout)
+        st.stop()
+
+
+_portao()
+
 # grafismo diagonal p/ os títulos de bloco (3 linhas ascendentes)
 GRAFISMO = ("<svg width='40' height='24' viewBox='0 0 40 24'>"
             f"<line x1='0'  y1='22' x2='18' y2='2' stroke='{VINHO}'   stroke-width='2.4'/>"
