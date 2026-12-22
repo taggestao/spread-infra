@@ -1,0 +1,21 @@
+# Dados do Comdinheiro/ANBIMA: licenciados, ficam no Drive (ver README)
+dados/
+*.db
+*.db-journal
+*.csv
+
+# Temporarios do Office
+~$*
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Configuracao pessoal do Claude Code
+.claude/settings.local.json
+
+# Segredos
+.env
+.streamlit/secrets.toml

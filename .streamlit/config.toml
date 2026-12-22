@@ -1,0 +1,6 @@
+[server]
+# re-executa sozinho quando o código muda (sem o prompt "Rerun?" que fica escondido no header)
+runOnSave = true
+
+[browser]
+gatherUsageStats = false
