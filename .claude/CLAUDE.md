@@ -27,7 +27,7 @@ porta 8510) e conferir exceções/render no browser.
 arquivo apontando para `C:\Users\gustavo.barboza\git\spread-infra.git` (`--separate-git-dir`).
 `dados/` fica fora do git (dados licenciados do Comdinheiro/ANBIMA + base > 100 MB); outro clone
 aponta para a base do Drive via `SPREAD_INFRA_DADOS`. Senha só em `COMDINHEIRO_PASS`, nunca no código.
-Push precisa do terminal interativo (login do Git Credential Manager).
+Login do GitHub salvo no Git Credential Manager (se expirar, o push precisa do terminal interativo).
 
 ## Arquitetura (o que não se vê num arquivo só)
 
