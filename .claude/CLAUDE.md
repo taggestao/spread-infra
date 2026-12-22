@@ -32,7 +32,8 @@ aponta para a base do Drive via `SPREAD_INFRA_DADOS`. Senha só em `COMDINHEIRO_
 foto (marcador `.foto_base`) — nunca toca a base real do Drive. Senha via Secrets (viram env var).
 O app na nuvem é PÚBLICO (Community Cloud: só 1 app privado por conta, já usado pelo
 monitor-tarefas-gestao) → `_portao()` exige login Google (`st.login`, Secrets `[auth]`) e e-mail
-liberado (`[acesso]` dominios/emails; padrão taginvest.com.br). Na nuvem sem `[auth]` o app TRAVA.
+liberado (`[acesso]` dominios/emails; padrão taginvest.com.br). Na nuvem sem `[auth]` o app TRAVA,
+exceto com `[acesso] publico = true` (decisão do usuário em 22/12/2026: repo e app públicos, sem login).
 Login do GitHub salvo no Git Credential Manager (se expirar, o push precisa do terminal interativo).
 
 ## Arquitetura (o que não se vê num arquivo só)

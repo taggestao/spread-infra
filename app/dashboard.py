@@ -258,6 +258,9 @@ def _secrets_get(chave, padrao=None):
 
 def _portao():
     na_nuvem = os.path.exists(os.path.join(DADOS, ".foto_base"))
+    acesso = _secrets_get("acesso", {}) or {}
+    if acesso.get("publico") is True:
+        return  # aberto de propósito (Secrets: [acesso] publico = true)
     if _secrets_get("auth") is None:
         if na_nuvem:
             st.error("Acesso não configurado. Configure o login ([auth]) nos Secrets do app.")
@@ -274,7 +277,6 @@ def _portao():
             st.caption("Acesso restrito à equipe TAG.")
             st.button("Entrar com Google", on_click=st.login, type="primary", use_container_width=True)
         st.stop()
-    acesso = _secrets_get("acesso", {}) or {}
     email = (st.user.get("email") or "").lower()
     dominios = [d.lower().lstrip("@") for d in acesso.get("dominios", ["taginvest.com.br"])]
     emails = [e.lower() for e in acesso.get("emails", [])]
