@@ -27,6 +27,9 @@ porta 8510) e conferir exceções/render no browser.
 arquivo apontando para `C:\Users\gustavo.barboza\git\spread-infra.git` (`--separate-git-dir`).
 `dados/` fica fora do git (dados licenciados do Comdinheiro/ANBIMA + base > 100 MB); outro clone
 aponta para a base do Drive via `SPREAD_INFRA_DADOS`. Senha só em `COMDINHEIRO_PASS`, nunca no código.
+**Streamlit Cloud**: usa `nuvem/base.zip` (foto da base, gerada por `app/publicar_base.py`);
+`_restaura_foto()` no topo do dashboard descompacta SÓ se a base não existe ou se ela veio de
+foto (marcador `.foto_base`) — nunca toca a base real do Drive. Senha via Secrets (viram env var).
 Login do GitHub salvo no Git Credential Manager (se expirar, o push precisa do terminal interativo).
 
 ## Arquitetura (o que não se vê num arquivo só)

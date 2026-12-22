@@ -16,6 +16,42 @@ BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # raiz d
 DADOS = os.environ.get("SPREAD_INFRA_DADOS") or os.path.join(BASE_DIR, "dados")  # pasta da base (Drive)
 DB = os.path.join(DADOS, "spread_infra.db")   # base única, direto no Drive
 IMG = os.path.join(BASE_DIR, "img")
+FOTO = os.path.join(BASE_DIR, "nuvem", "base.zip")   # foto da base p/ o Streamlit Cloud (app/publicar_base.py)
+
+
+def _restaura_foto():
+    """Streamlit Cloud: não enxerga o Drive, então descompacta a foto da base (nuvem/base.zip).
+    Só age se a base NÃO existe ou se ela mesma veio de uma foto mais antiga (marcador
+    .foto_base) — a base de verdade no Drive nunca é tocada. Sem comandos st aqui
+    (roda antes do set_page_config)."""
+    import zipfile
+    if not os.path.exists(FOTO):
+        return
+    marca = os.path.join(DADOS, ".foto_base")
+    with zipfile.ZipFile(FOTO) as z:
+        info = z.getinfo("spread_infra.db")
+        ident = f"{info.CRC}-{info.file_size}"
+        if os.path.exists(DB):
+            if not os.path.exists(marca):
+                return  # base real (Drive) — não mexe
+            with open(marca) as f:
+                if f.read().strip() == ident:
+                    return  # já é esta foto
+        os.makedirs(DADOS, exist_ok=True)
+        for nome in z.namelist():
+            tmp = os.path.join(DADOS, nome + ".tmp")
+            with z.open(nome) as src, open(tmp, "wb") as dst:
+                while True:
+                    b = src.read(1 << 20)
+                    if not b:
+                        break
+                    dst.write(b)
+            os.replace(tmp, os.path.join(DADOS, nome))
+    with open(marca, "w") as f:
+        f.write(ident)
+
+
+_restaura_foto()
 
 
 # Leitura acelerada SEM cópia em disco: uma conexão compartilhada com cache de
@@ -35,14 +71,24 @@ class _NoCloseCon:
 
 
 @st.cache_resource
-def _raw_con():
+def _raw_con(foto=""):
+    # foto: id da foto restaurada na nuvem; foto nova abre conexão nova no arquivo novo.
+    # (sem "_" na frente, senão o st.cache_resource ignora o argumento)
     c = sqlite3.connect(DB, check_same_thread=False)
     c.execute("PRAGMA cache_size=-262144")   # ~256 MB de páginas em RAM
     return c
 
 
+def _foto_atual():
+    p = os.path.join(DADOS, ".foto_base")
+    if not os.path.exists(p):
+        return ""
+    with open(p) as f:
+        return f.read().strip()
+
+
 def _con():
-    return _NoCloseCon(_raw_con())
+    return _NoCloseCon(_raw_con(_foto_atual()))
 
 # ── Paleta TAG (oficial) ──
 VINHO        = "#630D24"   # primária

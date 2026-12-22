@@ -84,3 +84,15 @@ Quem clonar o repositório em outra pasta aponta para a base do Drive com a vari
 ```
 
 Sem `SPREAD_INFRA_DADOS`, o código usa a pasta `dados/` ao lado do projeto.
+
+## Streamlit Cloud
+
+O app na nuvem não enxerga o Drive. Ele usa uma **foto da base** (`nuvem/base.zip`, ~17 MB):
+ao iniciar, descompacta a foto e completa sozinho os pregões que faltam (senha do Comdinheiro
+nos *Secrets* do app: `COMDINHEIRO_PASS = "..."`). A base do Drive nunca é tocada por isso.
+
+Para a foto não ficar muito para trás (cada reinício da nuvem volta a ela), rodar de vez em quando:
+
+```powershell
+python app/publicar_base.py
+```
