@@ -257,8 +257,43 @@ div[data-testid="stElementContainer"] {{ overflow:visible !important; }}
 def _portao():
     if os.name == "nt" and not os.path.exists(os.path.join(DADOS, ".foto_base")):
         return  # PC local
-    from sso_auth import require_sso
-    require_sso()
+    import sso_auth
+    # relê o segredo a cada acesso: o sso_auth só lê na importação, e colar o valor nos
+    # Secrets com o app no ar não valia até um Reboot
+    sso_auth.SSO_SECRET = sso_auth._get_sso_secret()
+    motivo = _motivo_da_recusa(sso_auth)
+    if motivo:
+        st.warning(motivo)
+    sso_auth.require_sso()
+
+
+def _motivo_da_recusa(sso_auth):
+    """Diz POR QUE a porta vai recusar (a tela "Acesso Restrito" é igual para tudo).
+    Nunca mostra o segredo nem o crachá. None = sem o que avisar."""
+    import jwt
+    seg = sso_auth.SSO_SECRET
+    if not seg:
+        try:
+            dentro = [k for k in st.secrets if hasattr(st.secrets[k], "keys") and "SSO_SECRET" in st.secrets[k]]
+        except Exception:
+            dentro = []
+        if dentro:
+            return (f"Configuração: o SSO_SECRET está dentro da seção [{dentro[0]}] dos Secrets. "
+                    "Mova a linha para o topo, acima de qualquer [seção].")
+        return "Configuração: falta o SSO_SECRET nos Secrets deste app."
+    cracha = st.query_params.get("sso_token")
+    if not cracha or "sso_user" in st.session_state:
+        return None
+    try:
+        jwt.decode(cracha, seg, algorithms=[sso_auth.SSO_ALGORITHM], leeway=30)
+    except jwt.ExpiredSignatureError:
+        return "O acesso do portal venceu (vale 5 minutos). Volte ao portal e clique no cartão de novo."
+    except jwt.InvalidSignatureError:
+        extra = " Há espaço sobrando dentro das aspas." if seg != seg.strip() else ""
+        return "Configuração: o SSO_SECRET deste app é diferente do valor do portal." + extra
+    except jwt.InvalidTokenError:
+        return "O endereço chegou com um acesso inválido. Volte ao portal e clique no cartão de novo."
+    return None
 
 
 _portao()
