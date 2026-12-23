@@ -260,11 +260,23 @@ def _portao():
     import sso_auth
     # relê o segredo a cada acesso: o sso_auth só lê na importação, e colar o valor nos
     # Secrets com o app no ar não valia até um Reboot
-    sso_auth.SSO_SECRET = sso_auth._get_sso_secret()
+    sso_auth.SSO_SECRET = sso_auth._get_sso_secret() or _segredo_em_secao()
     motivo = _motivo_da_recusa(sso_auth)
     if motivo:
         st.warning(motivo)
     sso_auth.require_sso()
+
+
+def _segredo_em_secao():
+    """SSO_SECRET colado abaixo de um [acesso] ou [auth] vira chave da seção e some da raiz
+    do TOML. Vale do mesmo jeito: a posição da linha não pode travar o app."""
+    try:
+        for k in st.secrets:
+            if hasattr(st.secrets[k], "keys") and st.secrets[k].get("SSO_SECRET"):
+                return st.secrets[k]["SSO_SECRET"]
+    except Exception:  # sem Secrets configurados
+        pass
+    return ""
 
 
 def _motivo_da_recusa(sso_auth):
@@ -273,13 +285,6 @@ def _motivo_da_recusa(sso_auth):
     import jwt
     seg = sso_auth.SSO_SECRET
     if not seg:
-        try:
-            dentro = [k for k in st.secrets if hasattr(st.secrets[k], "keys") and "SSO_SECRET" in st.secrets[k]]
-        except Exception:
-            dentro = []
-        if dentro:
-            return (f"Configuração: o SSO_SECRET está dentro da seção [{dentro[0]}] dos Secrets. "
-                    "Mova a linha para o topo, acima de qualquer [seção].")
         return "Configuração: falta o SSO_SECRET nos Secrets deste app."
     cracha = st.query_params.get("sso_token")
     if not cracha or "sso_user" in st.session_state:
