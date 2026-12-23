@@ -92,6 +92,10 @@ O app na nuvem não enxerga o Drive. Ele usa uma **foto da base** (`nuvem/base.z
 ao iniciar, descompacta a foto e completa sozinho os pregões que faltam (senha do Comdinheiro
 nos *Secrets* do app: `COMDINHEIRO_USER = "..."` e `COMDINHEIRO_PASS = "..."`). A base do Drive nunca é tocada por isso.
 
+O app da nuvem só abre pelo portal da gestão (cartão "Termômetro das Debêntures de Infra"). Para isso
+precisa de `SSO_SECRET = "..."` nos *Secrets*, com o mesmo valor do portal; sem ele, fica travado.
+No PC nada muda: o `.bat` abre direto.
+
 Para a foto não ficar muito para trás (cada reinício da nuvem volta a ela), rodar de vez em quando:
 
 ```powershell

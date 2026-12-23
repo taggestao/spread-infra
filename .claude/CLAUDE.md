@@ -32,9 +32,12 @@ o usuário foi apagado também do histórico em 22/12/2026 — não reintroduzir
 `_restaura_foto()` no topo do dashboard descompacta SÓ se a base não existe ou se ela veio de
 foto (marcador `.foto_base`) — nunca toca a base real do Drive. Usuário e senha via Secrets (viram env var).
 O app na nuvem é PÚBLICO (Community Cloud: só 1 app privado por conta, já usado pelo
-monitor-tarefas-gestao) → `_portao()` exige login Google (`st.login`, Secrets `[auth]`) e e-mail
-liberado (`[acesso]` dominios/emails; padrão taginvest.com.br). Na nuvem sem `[auth]` o app TRAVA,
-exceto com `[acesso] publico = true` (decisão do usuário em 22/12/2026: repo e app públicos, sem login).
+monitor-tarefas-gestao) → `_portao()` exige vir do portal da gestão (tag-gestao.streamlit.app, cartão
+"Termômetro das Debêntures de Infra"): `app/sso_auth.py` confere o token e põe a marca d'água com nome
+e e-mail. É cópia idêntica de `Gestao_AI/Romulo/_infra/pacote_sso_monitor/sso_auth.py`: não editar aqui.
+Secret obrigatório: `SSO_SECRET`, o mesmo do portal; sem ele o app TRAVA. Desde 23/12/2026, a pedido
+do Rômulo Corcino; substitui o login Google e o `[acesso] publico = true` de 22/12 (podem sair dos
+Secrets). No PC (Windows + base real do Drive) segue abrindo direto.
 Login do GitHub salvo no Git Credential Manager (se expirar, o push precisa do terminal interativo).
 
 ## Arquitetura (o que não se vê num arquivo só)

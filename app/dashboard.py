@@ -247,45 +247,18 @@ div[data-testid="stElementContainer"] {{ overflow:visible !important; }}
 
 
 # ── Portão de acesso (Streamlit Cloud) ────────────────────────────────────────
-# O app na nuvem é público (o Community Cloud só dá 1 app privado por conta), então os
-# dados do Comdinheiro ficam atrás de login Google + lista de e-mails/domínios liberados
-# (Secrets: [auth] + [acesso]). No PC, sem [auth] configurado, abre direto. Na nuvem
-# (base veio da foto) sem [auth] configurado, TRAVA — nunca abre os dados por engano.
-def _secrets_get(chave, padrao=None):
-    try:
-        return st.secrets[chave] if chave in st.secrets else padrao
-    except Exception:  # sem secrets.toml
-        return padrao
-
-
+# Na nuvem o app só abre vindo do portal da gestão (tag-gestao.streamlit.app): o
+# sso_auth.py confere o token do portal e carimba a marca d'água com nome e e-mail de
+# quem está vendo. É a mesma porta dos outros monitores (cópia canônica, não editar aqui).
+# Precisa de SSO_SECRET nos Secrets do app, igual ao do portal; sem ele, fica TRAVADO.
+# Só abre direto no PC: Windows E base real do Drive (sem o marcador .foto_base). O marcador
+# sozinho não basta: ele é gravado DEPOIS da base, e na nuvem uma sessão que entrasse nesse
+# intervalo passaria sem porta. Na dúvida, exige o portal.
 def _portao():
-    na_nuvem = os.path.exists(os.path.join(DADOS, ".foto_base"))
-    acesso = _secrets_get("acesso", {}) or {}
-    if acesso.get("publico") is True:
-        return  # aberto de propósito (Secrets: [acesso] publico = true)
-    if _secrets_get("auth") is None:
-        if na_nuvem:
-            st.error("Acesso não configurado. Configure o login ([auth]) nos Secrets do app.")
-            st.stop()
-        return  # PC local: sem login
-    if not st.user.is_logged_in:
-        _logo = os.path.join(IMG, "logo.png")
-        _, mid, _ = st.columns([1, 1.2, 1])
-        with mid:
-            st.markdown("<div style='height:12vh'></div>", unsafe_allow_html=True)
-            if os.path.exists(_logo):
-                st.image(_logo, width=160)
-            st.markdown("### Spread de debêntures de infraestrutura")
-            st.caption("Acesso restrito à equipe TAG.")
-            st.button("Entrar com Google", on_click=st.login, type="primary", use_container_width=True)
-        st.stop()
-    email = (st.user.get("email") or "").lower()
-    dominios = [d.lower().lstrip("@") for d in acesso.get("dominios", ["taginvest.com.br"])]
-    emails = [e.lower() for e in acesso.get("emails", [])]
-    if not email or not (email in emails or email.split("@")[-1] in dominios):
-        st.error(f"O e-mail {email or '(sem e-mail)'} não tem acesso a este painel.")
-        st.button("Sair", on_click=st.logout)
-        st.stop()
+    if os.name == "nt" and not os.path.exists(os.path.join(DADOS, ".foto_base")):
+        return  # PC local
+    from sso_auth import require_sso
+    require_sso()
 
 
 _portao()
